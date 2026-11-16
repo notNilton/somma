@@ -17,6 +17,9 @@ export interface Transaction {
   accountId?: string
   transferId?: string
   isTransfer?: boolean
+  fromAccountId?: string
+  toAccountId?: string
+  pairedTxIds?: string[]
   installmentGroupId?: string
   installmentNumber?: number
   totalInstallments?: number

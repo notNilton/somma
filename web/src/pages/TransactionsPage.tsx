@@ -108,6 +108,11 @@ export default function TransactionsPage() {
   }
 
   function detailFor(tx: Transaction) {
+    if (tx.isTransfer && (tx.fromAccountId || tx.toAccountId)) {
+      const fromName = accounts.find(a => a.id === tx.fromAccountId)?.name || 'Conta Origem'
+      const toName = accounts.find(a => a.id === tx.toAccountId)?.name || 'Conta Destino'
+      return `${fromName} → ${toName}`
+    }
     return [categoryNameFor(tx.categoryId), sourceNameFor(tx)].filter(Boolean).join(' · ')
   }
 
@@ -117,12 +122,21 @@ export default function TransactionsPage() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (tx: Transaction) => transactionsApi.remove(tx),
-    onMutate: async ({ id, isRecurring }) => {
+    mutationFn: async (tx: Transaction) => {
+      if (tx.isTransfer && tx.pairedTxIds && tx.pairedTxIds.length > 0) {
+        for (const pid of tx.pairedTxIds) {
+          await transactionsApi.remove({ id: pid, isRecurring: tx.isRecurring })
+        }
+        return
+      }
+      return transactionsApi.remove(tx)
+    },
+    onMutate: async ({ id, isRecurring, pairedTxIds }) => {
       await qc.cancelQueries({ queryKey: txKey })
       const previous = qc.getQueryData<Transaction[]>(txKey)
-      const deleted = previous?.find(tx => tx.id === id)
-      qc.setQueryData<Transaction[]>(txKey, (old = []) => old.filter(tx => tx.id !== id))
+      const idsToRemove = new Set(pairedTxIds || [id])
+      const deleted = previous?.find(tx => idsToRemove.has(tx.id))
+      qc.setQueryData<Transaction[]>(txKey, (old = []) => old.filter(tx => !idsToRemove.has(tx.id)))
       if (deleted && !isRecurring) setUndoState({ id, label: deleted.description || 'Transação' })
       return { previous }
     },
@@ -191,7 +205,41 @@ export default function TransactionsPage() {
     0
   )
 
-  const groups = groupByDay(txs, year, month, openingBalance)
+  // Agrupa e consolida as pernas de transferência com o mesmo transferId em uma única linha para exibição limpa
+  const processedTxs = (() => {
+    const transfersById = new Map<string, Transaction[]>()
+    const others: Transaction[] = []
+
+    for (const t of txs) {
+      if (t.isTransfer && t.transferId) {
+        const list = transfersById.get(t.transferId) || []
+        list.push(t)
+        transfersById.set(t.transferId, list)
+      } else {
+        others.push(t)
+      }
+    }
+
+    const collapsed: Transaction[] = [...others]
+    for (const [, legs] of transfersById) {
+      const outLeg = legs.find(l => l.type === 'EXPENSE')
+      const inLeg = legs.find(l => l.type === 'INCOME')
+      const rep = { ...(outLeg || inLeg || legs[0]) }
+      rep.fromAccountId = outLeg?.accountId
+      rep.toAccountId = inLeg?.accountId
+      rep.pairedTxIds = legs.map(l => l.id)
+      const desc = rep.description || ''
+      if (desc.includes('Transferência para ') || desc.includes('Transferência de ')) {
+        const parts = desc.split(' · ')
+        rep.description = parts.length > 1 ? `Transferência · ${parts[1]}` : 'Transferência'
+      }
+      collapsed.push(rep)
+    }
+
+    return collapsed
+  })()
+
+  const groups = groupByDay(processedTxs, year, month, openingBalance)
   // Só aparecem os dias com lançamento visível no filtro atual; novos lançamentos entram pelo botão flutuante.
   const visibleGroups = groups.filter(g =>
     g.transactions.some(tx =>
