@@ -48,7 +48,7 @@ export default function AppLayout() {
             Projeções
           </NavLink>
           <NavLink className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`} to="/app/budgets">
-            Metas
+            Orçamentos
           </NavLink>
           <NavLink className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`} to="/app/reports">
             Relatórios
@@ -105,11 +105,10 @@ export default function AppLayout() {
           className={({ isActive }) => `mobile-nav-item${isActive ? ' active' : ''}`}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" />
-            <circle cx="12" cy="12" r="5" />
-            <circle cx="12" cy="12" r="1.5" />
+            <rect x="2" y="7" width="20" height="14" rx="0" />
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
           </svg>
-          <span className="mobile-nav-label">Metas</span>
+          <span className="mobile-nav-label">Orçamentos</span>
         </NavLink>
         <NavLink
           to="/app/reports"

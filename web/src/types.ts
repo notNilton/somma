@@ -214,6 +214,7 @@ export interface Budget {
   id: string
   userId: string
   name: string
+  categoryId?: string | null
   allocatedAmount: number
   allocatedAmountCents: number
   spent: number
@@ -229,6 +230,7 @@ export interface Budget {
 
 export interface CreateBudgetInput {
   name: string
+  categoryId?: string | null
   allocatedAmount: number
   notes?: string
 }
