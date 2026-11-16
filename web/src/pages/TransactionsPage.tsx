@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { useNavigate, Outlet } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { accountsApi, cardsApi, categoriesApi, transactionsApi } from '../api'
+import { accountsApi, budgetsApi, cardsApi, categoriesApi, transactionsApi } from '../api'
 import { useLocale } from '../i18n'
 import { groupByDay } from '../lib/groupByDay'
 import DayGroupComponent from '../components/DayGroup'
@@ -89,6 +89,22 @@ export default function TransactionsPage() {
     queryFn: () => categoriesApi.list(),
   })
 
+  const { data: budgets = [] } = useQuery({
+    queryKey: ['budgets'],
+    queryFn: () => budgetsApi.list(),
+  })
+
+  function budgetNameFor(categoryId?: string) {
+    if (!categoryId) return undefined
+    const matched = budgets.find(b => {
+      if (b.isActive === false) return false
+      if (b.categoryId === categoryId) return true
+      if (b.categoryIds && b.categoryIds.includes(categoryId)) return true
+      return false
+    })
+    return matched?.name
+  }
+
   function categoryNameFor(id?: string) {
     if (!id) return undefined
     for (const category of categories) {
@@ -113,7 +129,11 @@ export default function TransactionsPage() {
       const toName = accounts.find(a => a.id === tx.toAccountId)?.name || 'Conta Destino'
       return `${fromName} → ${toName}`
     }
-    return [categoryNameFor(tx.categoryId), sourceNameFor(tx)].filter(Boolean).join(' · ')
+    const catName = categoryNameFor(tx.categoryId)
+    const budName = budgetNameFor(tx.categoryId)
+    const srcName = sourceNameFor(tx)
+
+    return [catName, budName, srcName].filter(Boolean).join(' · ')
   }
 
   const { data: priorTxs = [] } = useQuery({
