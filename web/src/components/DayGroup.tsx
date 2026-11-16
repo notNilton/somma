@@ -10,6 +10,7 @@ const KIND_TONES: Record<TxKind, string> = {
   CREDIT: 'credit',
   SAVING: 'saving',
   BUDGET: 'budget',
+  TRANSFER: 'transfer',
 }
 
 interface Props {
@@ -26,6 +27,7 @@ interface Props {
 }
 
 function effectiveKind(tx: Transaction): TxKind {
+  if (tx.isTransfer) return 'TRANSFER'
   if (tx.kind === 'CREDIT' || tx.kind === 'SAVING' || tx.kind === 'BUDGET') return tx.kind
   return tx.type === 'INCOME' ? 'INCOME' : 'EXPENSE'
 }
@@ -137,7 +139,7 @@ export default function DayGroupComponent({
               </span>
               {detail && <span className="day-tx-detail">{detail}</span>}
             </span>
-            <span className={`day-tx-amt${kind === 'INCOME' ? ' pos' : ''}`}>
+            <span className={`day-tx-amt${kind === 'INCOME' ? ' pos' : kind === 'TRANSFER' ? ' transfer' : ''}`}>
               {kind === 'INCOME' ? '+' : ''}{formatMoney(tx.amount)}
             </span>
             {isSaved && (

@@ -4795,6 +4795,7 @@ html:has(.app-nav) { background: #ffffff; }
 }
 .day-totals b { font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .day-totals .pos, .day-tx-amt.pos { color: #15803d; }
+.day-tx-amt.transfer { color: #d97706; }
 .day-totals .neg { color: #b91c1c; }
 .day-totals .zero { color: #737373; }
 
@@ -4811,6 +4812,7 @@ html:has(.app-nav) { background: #ffffff; }
 .day-tx-kind.credit { color: #a16207; }
 .day-tx-kind.saving { color: #1d4ed8; }
 .day-tx-kind.budget { color: #6d28d9; }
+.day-tx-kind.transfer { color: #d97706; }
 .day-tx-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .day-tx-title { display: flex; align-items: center; gap: 0.375rem; min-width: 0; }
 .day-tx-desc { font-size: 0.9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }

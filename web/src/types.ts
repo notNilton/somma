@@ -1,5 +1,5 @@
 export type TxType = 'INCOME' | 'EXPENSE'
-export type TxKind = 'INCOME' | 'EXPENSE' | 'CREDIT' | 'SAVING' | 'BUDGET'
+export type TxKind = 'INCOME' | 'EXPENSE' | 'CREDIT' | 'SAVING' | 'BUDGET' | 'TRANSFER'
 export type TxStatus = 'COMPLETED' | 'PENDING' | 'CANCELED'
 
 export interface Transaction {

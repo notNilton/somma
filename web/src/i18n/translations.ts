@@ -6,7 +6,7 @@ export interface T {
   months: [string,string,string,string,string,string,string,string,string,string,string,string]
   filter: { all: string; income: string; expense: string }
   table: { day: string; type: string; total: string }
-  kind: Record<'INCOME'|'EXPENSE'|'CREDIT'|'SAVING'|'BUDGET', { label: string; letter: string }>
+  kind: Record<'INCOME'|'EXPENSE'|'CREDIT'|'SAVING'|'BUDGET'|'TRANSFER', { label: string; letter: string }>
   status: { pending: string }
   emptyState: { title: string; hint: string }
   modal: {
@@ -117,6 +117,7 @@ export const translations: Record<Locale, T> = {
       CREDIT:  { label: 'Crédito',      letter: 'C' },
       SAVING:  { label: 'Poupança',     letter: 'P' },
       BUDGET:  { label: 'Orçamento',    letter: 'O' },
+      TRANSFER: { label: 'Transferência', letter: 'T' },
     },
     status: { pending: 'Pend.' },
     emptyState: {
@@ -234,6 +235,7 @@ export const translations: Record<Locale, T> = {
       CREDIT:  { label: 'Credit',      letter: 'C' },
       SAVING:  { label: 'Savings',     letter: 'S' },
       BUDGET:  { label: 'Budget',      letter: 'B' },
+      TRANSFER: { label: 'Transfer',   letter: 'T' },
     },
     status: { pending: 'Pend.' },
     emptyState: {
@@ -351,6 +353,7 @@ export const translations: Record<Locale, T> = {
       CREDIT:  { label: 'Crédito',      letter: 'C' },
       SAVING:  { label: 'Ahorro',       letter: 'A' },
       BUDGET:  { label: 'Presupuesto',  letter: 'P' },
+      TRANSFER: { label: 'Transferencia', letter: 'T' },
     },
     status: { pending: 'Pend.' },
     emptyState: {
