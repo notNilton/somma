@@ -21,7 +21,7 @@ export default function BudgetsPage() {
   const [openNew, setOpenNew] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [name, setName] = useState('')
-  const [categoryId, setCategoryId] = useState('')
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([])
   const [allocatedAmount, setAllocatedAmount] = useState('')
   const [notes, setNotes] = useState('')
   const [error, setError] = useState('')
@@ -76,7 +76,7 @@ export default function BudgetsPage() {
 
   function resetForm() {
     setName('')
-    setCategoryId('')
+    setSelectedCategoryIds([])
     setAllocatedAmount('')
     setNotes('')
     setError('')
@@ -87,10 +87,21 @@ export default function BudgetsPage() {
   function handleStartEdit(b: Budget) {
     setEditingId(b.id)
     setName(b.name)
-    setCategoryId(b.categoryId || '')
+    const catIds = b.categoryIds && b.categoryIds.length > 0
+      ? b.categoryIds
+      : b.categoryId
+      ? [b.categoryId]
+      : []
+    setSelectedCategoryIds(catIds)
     setAllocatedAmount(String(b.allocatedAmount))
     setNotes(b.notes ?? '')
     setOpenNew(true)
+  }
+
+  function toggleCategory(catId: string) {
+    setSelectedCategoryIds(prev =>
+      prev.includes(catId) ? prev.filter(id => id !== catId) : [...prev, catId]
+    )
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -107,7 +118,8 @@ export default function BudgetsPage() {
 
     const payload: CreateBudgetInput = {
       name: name.trim(),
-      categoryId: categoryId || null,
+      categoryIds: selectedCategoryIds,
+      categoryId: selectedCategoryIds.length > 0 ? selectedCategoryIds[0] : null,
       allocatedAmount: amt,
       notes: notes.trim() || undefined,
     }
@@ -119,14 +131,28 @@ export default function BudgetsPage() {
     }
   }
 
-  function getCategoryName(catId?: string | null) {
-    if (!catId) return null
-    for (const c of categories) {
-      if (c.id === catId) return c.name
-      const child = c.children?.find(ch => ch.id === catId)
-      if (child) return child.name
+  function getCategoryNames(b: Budget): string[] {
+    const ids = b.categoryIds && b.categoryIds.length > 0
+      ? b.categoryIds
+      : b.categoryId
+      ? [b.categoryId]
+      : []
+
+    const names: string[] = []
+    for (const id of ids) {
+      for (const c of categories) {
+        if (c.id === id) {
+          names.push(c.name)
+          break
+        }
+        const child = c.children?.find(ch => ch.id === id)
+        if (child) {
+          names.push(child.name)
+          break
+        }
+      }
     }
-    return null
+    return names
   }
 
   return (
@@ -213,32 +239,75 @@ export default function BudgetsPage() {
             </label>
           </div>
 
-          <div className="budget-form-grid">
-            <label className="budget-field">
-              <span className="budget-field-label">Categoria Vinculada (Lançamentos debitam do envelope)</span>
-              <select
-                className="config-inline-input"
-                value={categoryId}
-                onChange={e => setCategoryId(e.target.value)}
-              >
-                <option value="">Sem categoria automática (geral)</option>
-                {categories.map(c => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+          <label className="budget-field" style={{ marginBottom: '0.75rem' }}>
+            <span className="budget-field-label">Observações (opcional)</span>
+            <input
+              className="config-inline-input"
+              placeholder="Ex: Limite rigoroso do mês"
+              value={notes}
+              onChange={e => setNotes(e.target.value)}
+            />
+          </label>
 
-            <label className="budget-field">
-              <span className="budget-field-label">Observações (opcional)</span>
-              <input
-                className="config-inline-input"
-                placeholder="Ex: Limite rigoroso do mês"
-                value={notes}
-                onChange={e => setNotes(e.target.value)}
-              />
-            </label>
+          {/* Seleção de Múltiplas Categorias Vinculadas */}
+          <div className="budget-field" style={{ marginBottom: '1rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+              <span className="budget-field-label" style={{ margin: 0 }}>
+                Categorias Vinculadas ({selectedCategoryIds.length} selecionada{selectedCategoryIds.length === 1 ? '' : 's'})
+              </span>
+              {selectedCategoryIds.length > 0 && (
+                <button
+                  type="button"
+                  className="btn-action-sm btn-action-ghost"
+                  style={{ padding: '0 0.35rem', fontSize: '0.75rem' }}
+                  onClick={() => setSelectedCategoryIds([])}
+                >
+                  Limpar todas
+                </button>
+              )}
+            </div>
+            <p style={{ margin: '0 0 0.5rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              Selecione uma ou mais categorias cujos lançamentos consumirão este limite:
+            </p>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+                gap: '0.4rem',
+                maxHeight: '190px',
+                overflowY: 'auto',
+                padding: '0.5rem',
+                border: '1px solid var(--border)',
+                background: '#ffffff',
+              }}
+            >
+              {categories.map(c => {
+                const isChecked = selectedCategoryIds.includes(c.id)
+                return (
+                  <label
+                    key={c.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
+                      fontSize: '0.8125rem',
+                      cursor: 'pointer',
+                      padding: '0.2rem 0.35rem',
+                      background: isChecked ? '#f5f5f5' : 'transparent',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => toggleCategory(c.id)}
+                      style={{ margin: 0 }}
+                    />
+                    <span>{c.name}</span>
+                  </label>
+                )
+              })}
+            </div>
           </div>
 
           <div className="config-form-actions">
@@ -268,7 +337,7 @@ export default function BudgetsPage() {
         ) : (
           <div className="budget-minimal-list">
             {budgets.map(b => {
-              const catName = getCategoryName(b.categoryId)
+              const catNames = getCategoryNames(b)
               const isOver = b.progress >= 100
               const isWarning = b.progress >= 80 && !isOver
               const percentFormatted = Math.min(999, Math.round(b.progress))
@@ -279,7 +348,9 @@ export default function BudgetsPage() {
                     <div className="budget-row-minimal-title">
                       <span className="day-tx-kind budget" aria-hidden="true">O</span>
                       <strong className="budget-row-minimal-name">{b.name}</strong>
-                      {catName && <span className="day-tx-tag">{catName}</span>}
+                      {catNames.map(cn => (
+                        <span key={cn} className="day-tx-tag">{cn}</span>
+                      ))}
                       {b.notes && <span className="budget-row-minimal-notes">{b.notes}</span>}
                     </div>
 

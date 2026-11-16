@@ -7,6 +7,7 @@ type Budget struct {
 	UserID               string
 	Name                 string
 	CategoryID           *string
+	CategoryIDs          []string
 	AllocatedAmountCents int64
 	Notes                *string
 	IsActive             bool
