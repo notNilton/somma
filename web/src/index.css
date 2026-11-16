@@ -4840,6 +4840,49 @@ html:has(.app-nav) { background: #ffffff; }
 }
 
 /* ── Envelopes e Metas Minimalistas (estilo da tela inicial / app) ── */
+.budget-category-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.budget-category-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #525252;
+  background: #ffffff;
+  border: 1px solid #d4d4d4;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s ease;
+  margin: 0 !important;
+}
+
+.budget-category-chip:hover {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+  background: #fafafa;
+}
+
+.budget-category-chip.is-selected {
+  background: #0a0a0a !important;
+  border-color: #0a0a0a !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.budget-category-chip .chip-check {
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
 .budget-minimal-list {
   display: flex;
   flex-direction: column;

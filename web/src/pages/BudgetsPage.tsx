@@ -249,9 +249,9 @@ export default function BudgetsPage() {
             />
           </label>
 
-          {/* Seleção de Múltiplas Categorias Vinculadas */}
-          <div className="budget-field" style={{ marginBottom: '1rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+          {/* Seleção de Múltiplas Categorias Vinculadas com Chips Minimalistas */}
+          <div className="budget-field" style={{ marginBottom: '1.25rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.2rem' }}>
               <span className="budget-field-label" style={{ margin: 0 }}>
                 Categorias Vinculadas ({selectedCategoryIds.length} selecionada{selectedCategoryIds.length === 1 ? '' : 's'})
               </span>
@@ -259,52 +259,30 @@ export default function BudgetsPage() {
                 <button
                   type="button"
                   className="btn-action-sm btn-action-ghost"
-                  style={{ padding: '0 0.35rem', fontSize: '0.75rem' }}
+                  style={{ padding: '0 0.35rem', fontSize: '0.75rem', height: 'auto', minHeight: 'unset' }}
                   onClick={() => setSelectedCategoryIds([])}
                 >
                   Limpar todas
                 </button>
               )}
             </div>
-            <p style={{ margin: '0 0 0.5rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              Selecione uma ou mais categorias cujos lançamentos consumirão este limite:
+            <p style={{ margin: '0 0 0.4rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              Clique nas categorias que você deseja vincular a este envelope:
             </p>
 
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
-                gap: '0.4rem',
-                maxHeight: '190px',
-                overflowY: 'auto',
-                padding: '0.5rem',
-                border: '1px solid var(--border)',
-                background: '#ffffff',
-              }}
-            >
+            <div className="budget-category-chips">
               {categories.map(c => {
-                const isChecked = selectedCategoryIds.includes(c.id)
+                const isSelected = selectedCategoryIds.includes(c.id)
                 return (
-                  <label
+                  <button
                     key={c.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.45rem',
-                      fontSize: '0.8125rem',
-                      cursor: 'pointer',
-                      padding: '0.2rem 0.35rem',
-                      background: isChecked ? '#f5f5f5' : 'transparent',
-                    }}
+                    type="button"
+                    className={`budget-category-chip${isSelected ? ' is-selected' : ''}`}
+                    onClick={() => toggleCategory(c.id)}
                   >
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => toggleCategory(c.id)}
-                      style={{ margin: 0 }}
-                    />
+                    <span>{isSelected ? '✓' : '+'}</span>
                     <span>{c.name}</span>
-                  </label>
+                  </button>
                 )
               })}
             </div>
