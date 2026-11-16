@@ -72,4 +72,16 @@ func Register(mux *http.ServeMux, h *handlers.Handler, jwtKey []byte) {
 	// Invoices
 	mux.HandleFunc("POST /invoices/{id}/pay", auth(h.PayInvoice))
 	mux.HandleFunc("POST /api/invoices/{id}/pay", auth(h.PayInvoice))
+
+	// Budgets
+	mux.HandleFunc("GET /api/v1/budgets", auth(h.ListBudgets))
+	mux.HandleFunc("POST /api/v1/budgets", auth(h.CreateBudget))
+	mux.HandleFunc("PATCH /api/v1/budgets/{id}", auth(h.UpdateBudget))
+	mux.HandleFunc("DELETE /api/v1/budgets/{id}", auth(h.DeleteBudget))
+
+	// Goals
+	mux.HandleFunc("GET /api/v1/goals", auth(h.ListGoals))
+	mux.HandleFunc("POST /api/v1/goals", auth(h.CreateGoal))
+	mux.HandleFunc("PATCH /api/v1/goals/{id}", auth(h.UpdateGoal))
+	mux.HandleFunc("DELETE /api/v1/goals/{id}", auth(h.DeleteGoal))
 }
