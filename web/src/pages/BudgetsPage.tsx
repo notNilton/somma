@@ -41,8 +41,9 @@ export default function BudgetsPage() {
     queryFn: () => budgetsApi.list(),
   })
 
-  const expense = txs
-    .filter(t => t.type === 'EXPENSE' && t.status !== 'CANCELED')
+  // Despesas reais do mês: exclui transferências internas entre contas e pagamentos de fatura (que já são cobertos pelas compras individuais)
+  const realExpense = txs
+    .filter(t => t.type === 'EXPENSE' && t.status !== 'CANCELED' && !t.isTransfer && !t.isInvoicePayment)
     .reduce((acc, t) => acc + t.amount, 0)
 
   const totalAllocated = budgets.reduce((acc, b) => acc + b.allocatedAmount, 0)
@@ -174,8 +175,8 @@ export default function BudgetsPage() {
         </div>
         <div className="acc-summary-item">
           <span className="acc-summary-label">Total Despesas Mês</span>
-          <strong className="acc-num">{formatMoney(expense)}</strong>
-          <span className="acc-summary-hint">todas as saídas do mês</span>
+          <strong className="acc-num">{formatMoney(realExpense)}</strong>
+          <span className="acc-summary-hint">saídas reais (sem transf/fatura)</span>
         </div>
       </section>
 
