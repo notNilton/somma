@@ -39,3 +39,7 @@ make up
 | Backend API | Go | `3300` | http://localhost:3300 |
 | Mobile App | Flutter | — | `mobile/` |
 | PostgreSQL | Database | `5454` | localhost:5454/somma |
+
+## License
+
+[MIT License](LICENSE)
