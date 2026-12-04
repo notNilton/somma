@@ -1,22 +1,18 @@
-import { useRouter } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
-
-import NotFoundIcon from "@/assets/icons/notfound.svg";
-import { CustomButton } from "@/components/Button";
+import React from 'react';
+import { useRouter } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
+import { Button } from '../src/components/Button';
 
 export default function NotFoundScreen() {
   const router = useRouter();
 
   return (
     <View style={styles.container}>
-      <NotFoundIcon width={96} height={96} color="#FACC15" />
-      <View style={styles.texts}>
-        <Text style={styles.title}>Página não encontrada</Text>
-        <Text style={styles.description}>
-          Ops! A página que você está procurando não existe ou foi removida.
-        </Text>
-      </View>
-      <CustomButton label="Ir para o Início" onPress={() => router.replace("/home")} />
+      <Text style={styles.title}>Página não encontrada</Text>
+      <Text style={styles.description}>
+        Ops! A página que você está procurando não existe ou foi removida.
+      </Text>
+      <Button title="Ir para o Início" onPress={() => router.replace('/(tabs)')} />
     </View>
   );
 }
@@ -24,27 +20,21 @@ export default function NotFoundScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 32,
-    backgroundColor: "#0a0a0a",
-    gap: 20,
-  },
-  texts: {
-    alignItems: "center",
-    gap: 8,
+    backgroundColor: '#ffffff',
   },
   title: {
-    fontSize: 18,
-    fontFamily: "Inter_600SemiBold",
-    color: "#ffffff",
-    textAlign: "center",
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#111827',
+    marginBottom: 8,
   },
   description: {
     fontSize: 14,
-    fontFamily: "Inter_400Regular",
-    color: "#888888",
-    textAlign: "center",
-    lineHeight: 22,
+    color: '#6b7280',
+    textAlign: 'center',
+    marginBottom: 20,
   },
 });

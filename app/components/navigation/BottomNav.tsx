@@ -10,7 +10,12 @@ const TABS = [
   { label: "Perfil", iconName: "person-outline", activeIcon: "person", route: "/profile" },
 ] as const;
 
-export function BottomNav() {
+interface BottomNavProps {
+  activeIndex?: number;
+  onPageChange?: (index: number) => void;
+}
+
+export function BottomNav({ activeIndex, onPageChange }: BottomNavProps = {}) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const pathname = usePathname();
@@ -18,13 +23,19 @@ export function BottomNav() {
   return (
     <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 12) }]}>
       <View style={styles.bar}>
-        {TABS.map(({ label, iconName, activeIcon, route }) => {
-          const active = pathname === route;
+        {TABS.map(({ label, iconName, activeIcon, route }, index) => {
+          const active = activeIndex !== undefined ? activeIndex === index : pathname === route;
           return (
             <TouchableOpacity
               key={route}
               style={styles.tab}
-              onPress={() => router.push(route as any)}
+              onPress={() => {
+                if (onPageChange) {
+                  onPageChange(index);
+                } else {
+                  router.push(route as any);
+                }
+              }}
               activeOpacity={0.7}
             >
               <Ionicons

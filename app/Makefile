@@ -49,6 +49,9 @@ help:  ## Mostra todos os comandos disponíveis
 start:  ## Sobe o Metro dev server com cache limpo
 	pnpm exec expo start -c
 
+start-go:  ## Sobe o Metro dev server com suporte explícito ao Expo Go
+	pnpm exec expo start --go -c
+
 login:  ## Faz login no EAS
 	pnpm exec eas login
 

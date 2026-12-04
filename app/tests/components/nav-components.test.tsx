@@ -182,11 +182,11 @@ describe("HeaderNav", () => {
 // BottomNav
 // =========================================================================
 describe("BottomNav", () => {
-  it("renderiza tabs Home e Relatórios", () => {
+  it("renderiza tabs Extrato e Tendências", () => {
     let tree: renderer.ReactTestRenderer;
     act(() => { tree = renderer.create(<BottomNav />); });
-    expect(hasText(tree!.root, "Home")).toBe(true);
-    expect(hasText(tree!.root, "Relatórios")).toBe(true);
+    expect(hasText(tree!.root, "Extrato")).toBe(true);
+    expect(hasText(tree!.root, "Tendências")).toBe(true);
   });
 
   it("navega via router.push sem activeIndex", () => {
@@ -201,7 +201,7 @@ describe("BottomNav", () => {
     let tree: renderer.ReactTestRenderer;
     act(() => { tree = renderer.create(<BottomNav />); });
     const btns = findWithProp(tree!.root, "onPress");
-    const metricsBtn = btns.find((n) => findText(n, "Relatórios").length > 0);
+    const metricsBtn = btns.find((n) => findText(n, "Tendências").length > 0);
     act(() => { metricsBtn?.props.onPress(); });
     expect(router.push).toHaveBeenCalledWith("/metrics");
   });
@@ -211,9 +211,9 @@ describe("BottomNav", () => {
     let tree: renderer.ReactTestRenderer;
     act(() => { tree = renderer.create(<BottomNav activeIndex={0} onPageChange={onPageChange} />); });
     const btns = findWithProp(tree!.root, "onPress");
-    const metricsBtn = btns.find((n) => findText(n, "Relatórios").length > 0);
+    const metricsBtn = btns.find((n) => findText(n, "Tendências").length > 0);
     act(() => { metricsBtn?.props.onPress(); });
-    expect(onPageChange).toHaveBeenCalledWith(1);
+    expect(onPageChange).toHaveBeenCalledWith(2);
   });
 });
 

@@ -13,6 +13,7 @@ module.exports = {
 
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
+    '^@react-native-firebase/analytics$': '<rootDir>/services/mockFirebaseAnalytics.ts',
     '\\.svg$': '<rootDir>/tests/mocks/fileMock.js',
     '\\.(jpg|jpeg|png|gif|webp)$': '<rootDir>/tests/mocks/fileMock.js',
   },

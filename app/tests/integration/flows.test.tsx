@@ -209,8 +209,8 @@ describe("Fluxo: Navegação", () => {
         </>
       );
     });
-    expect(hasText(tree!.root, "Home")).toBe(true);
-    expect(hasText(tree!.root, "Relatórios")).toBe(true);
+    expect(hasText(tree!.root, "Extrato")).toBe(true);
+    expect(hasText(tree!.root, "Tendências")).toBe(true);
   });
 });
 

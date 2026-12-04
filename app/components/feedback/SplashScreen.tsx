@@ -24,7 +24,7 @@ export default function AppSplashScreen() {
     <View style={styles.splash}>
       <Animated.View style={[styles.clip, { width: clipWidth }]}>
         <Image
-          source={require("../assets/images/pagah-logo.png")}
+          source={require("../../assets/images/pagah-logo.png")}
           style={styles.logo}
           resizeMode="contain"
         />

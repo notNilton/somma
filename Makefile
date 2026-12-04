@@ -48,7 +48,7 @@ MIGRATE_IMAGE ?= $(APP_NAME)-database-dev
 
 .DEFAULT_GOAL := help
 
-.PHONY: help up dev deps-up deps-down deps-reset net db-up db-wait db-down db-reset db-setup minio-up minio-down env backend web migrate-up migrate-down migrate-version seed db-seed-complete db-seed-barebones seed-complete seed-barebones test clean migrate-image
+.PHONY: help up dev deps-up deps-down deps-reset net db-up db-wait db-down db-reset db-setup minio-up minio-down env backend web app migrate-up migrate-down migrate-version seed db-seed-complete db-seed-barebones seed-complete seed-barebones test clean migrate-image
 
 help:
 	@printf '%s\n' 'Somma local dev'
@@ -56,6 +56,7 @@ help:
 	@printf '  make up              Sobe Postgres, migra, semeia e inicia todos os servicos em background\n'
 	@printf '  make backend         Inicia a API Go em localhost:$(BACKEND_PORT) (Docker + hot reload)\n'
 	@printf '  make web             Inicia o Web em localhost:$(WEBAPP_PORT) (Docker + hot reload)\n'
+	@printf '  make app             Inicia o Mobile App (Expo Go)\n'
 	@printf '  make db-setup        Sobe o banco, aplica migrations e insere dados iniciais (seeds)\n'
 	@printf '  make deps-up         Sobe dependencias locais: Postgres\n'
 	@printf '  make deps-down       Para dependencias locais\n'
@@ -266,6 +267,10 @@ web: net
 		--name $(APP_NAME)-web-dev \
 		$(APP_NAME)-web-dev
 
+# ── Mobile App (Expo Go) ────────────────────────────────────────────────────
+app:
+	@cd app && pnpm start:go
+
 migrate-up:
 	@$(MAKE) --no-print-directory migrate-image
 	@$(CONTAINER_ENGINE) run --rm \
@@ -313,6 +318,9 @@ seed-barebones: db-seed-barebones
 test:
 	@cd backend && go test ./...
 	@cd database && go test ./...
+
+sqlc:
+	@cd backend && sqlc generate
 
 clean:
 	@rm -rf backend/tmp
