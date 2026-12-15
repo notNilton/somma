@@ -2,6 +2,8 @@ package middleware
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"net/http"
 	"strings"
 
@@ -12,8 +14,17 @@ import (
 
 type contextKey string
 
-const claimsKey contextKey = "claims"
-const sessionCookieName = "somma_session"
+const (
+	claimsKey         contextKey = "claims"
+	sessionCookieName            = "somma_session"
+	APITokenPrefix               = "smm_"
+)
+
+// HashAPIToken returns the hex-encoded SHA-256 hash of a raw personal access token.
+func HashAPIToken(raw string) string {
+	sum := sha256.Sum256([]byte(raw))
+	return hex.EncodeToString(sum[:])
+}
 
 type AuthClaims struct {
 	UserID string
@@ -27,6 +38,35 @@ func Auth(jwtKey []byte, db *pgxpool.Pool) func(http.HandlerFunc) http.HandlerFu
 			tokenStr, ok := tokenFromRequest(r)
 			if !ok {
 				http.Error(w, `{"error":"missing session"}`, http.StatusUnauthorized)
+				return
+			}
+
+			// Personal Access Token (e.g. MCP / automation clients)
+			if strings.HasPrefix(tokenStr, APITokenPrefix) {
+				if db == nil {
+					http.Error(w, `{"error":"api tokens unavailable"}`, http.StatusUnauthorized)
+					return
+				}
+				var tokenID, userID, email string
+				err := db.QueryRow(r.Context(), `
+					SELECT t.id, u.id, u.email
+					FROM api_tokens t
+					JOIN users u ON u.id = t.user_id
+					WHERE t.token_hash = $1
+					  AND t.revoked_at IS NULL
+					  AND (t.expires_at IS NULL OR t.expires_at > NOW())
+				`, HashAPIToken(tokenStr)).Scan(&tokenID, &userID, &email)
+				if err != nil {
+					http.Error(w, `{"error":"invalid or expired api token"}`, http.StatusUnauthorized)
+					return
+				}
+				_, _ = db.Exec(r.Context(), `UPDATE api_tokens SET last_used_at = NOW() WHERE id = $1`, tokenID)
+				ac := AuthClaims{
+					UserID: userID,
+					Email:  email,
+					JTI:    "pat:" + tokenID,
+				}
+				next(w, r.WithContext(context.WithValue(r.Context(), claimsKey, ac)))
 				return
 			}
 

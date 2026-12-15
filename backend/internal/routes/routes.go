@@ -8,7 +8,7 @@ import (
 )
 
 func Register(mux *http.ServeMux, h *handlers.Handler, jwtKey []byte) {
-	auth := middleware.Auth(jwtKey, nil)
+	auth := middleware.Auth(jwtKey, h.DB())
 
 	// Health
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -27,10 +27,16 @@ func Register(mux *http.ServeMux, h *handlers.Handler, jwtKey []byte) {
 	mux.HandleFunc("POST /api/auth/login", h.Login)
 	mux.HandleFunc("POST /api/auth/logout", h.Logout)
 
-	// Dashboard
+	// Dashboard & Summary
 	mux.HandleFunc("GET /dashboard", auth(h.GetDashboard))
 	mux.HandleFunc("GET /api/dashboard", auth(h.GetDashboard))
 	mux.HandleFunc("GET /api/v1/dashboard", auth(h.GetDashboard))
+	mux.HandleFunc("GET /api/v1/summary", auth(h.GetSummary))
+
+	// Personal Access Tokens (MCP / integrations)
+	mux.HandleFunc("GET /api/v1/tokens", auth(h.ListAPITokens))
+	mux.HandleFunc("POST /api/v1/tokens", auth(h.CreateAPIToken))
+	mux.HandleFunc("DELETE /api/v1/tokens/{id}", auth(h.RevokeAPIToken))
 
 	// Accounts
 	mux.HandleFunc("POST /accounts", auth(h.CreateAccount))

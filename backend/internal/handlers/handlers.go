@@ -35,6 +35,11 @@ func New(
 	}
 }
 
+// DB exposes the database pool for middleware (revoked JWTs and API tokens).
+func (h *Handler) DB() *pgxpool.Pool {
+	return h.db
+}
+
 func writeJSON(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
