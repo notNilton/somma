@@ -31,6 +31,10 @@ export function groupByDay(transactions: Transaction[], year: number, month: num
     const g = map.get(dateStr)
     if (!g) continue
     g.transactions.push(tx)
+    // Compras no crédito mexem no limite, não no saldo das contas;
+    // transferências consolidadas (entrada + saída) têm efeito líquido zero.
+    if (tx.kind === 'CREDIT') continue
+    if (tx.isTransfer && tx.pairedTxIds && tx.pairedTxIds.length > 1) continue
     g.netAmount += tx.type === 'INCOME' ? tx.amount : -tx.amount
   }
 

@@ -135,6 +135,13 @@ class Transaction {
 
   /// Efeito no saldo: renda soma, o resto subtrai.
   int get signed => income ? amount : -amount;
+
+  /// Compras no crédito consomem limite do cartão e não mexem no saldo das contas
+  /// (o dinheiro só sai da conta quando a fatura é paga).
+  bool get affectsBalance => !canceled && kind != Kind.credit;
+
+  /// Variação efetiva no saldo consolidado das contas.
+  int get balanceDelta => affectsBalance ? signed : 0;
 }
 
 // Crédito, poupança e orçamento valem pelo kind; renda e débito seguem o type.

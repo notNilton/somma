@@ -20,7 +20,7 @@ class TransactionsPageState extends State<TransactionsPage> {
   var _month = DateTime(DateTime.now().year, DateTime.now().month);
   var _filter = _Filter.all;
   List<Transaction>? _items;
-  int _opening = 0; // saldo de todos os lançamentos antes do mês
+  int _priorDelta = 0; // soma dos lançamentos (exceto crédito/cancelados) antes do mês
   Object? _error;
   int _generation = 0; // descarta respostas de um mês que já não está na tela
   int _revision = store.revision;
@@ -57,7 +57,7 @@ class TransactionsPageState extends State<TransactionsPage> {
       if (gen != _generation || !mounted) return;
       setState(() {
         _items = r[0];
-        _opening = r[1].where((t) => !t.canceled).fold(0, (sum, t) => sum + t.signed);
+        _priorDelta = r[1].fold(0, (sum, t) => sum + t.balanceDelta);
       });
     } catch (e) {
       if (gen != _generation || !mounted) return;
@@ -159,17 +159,19 @@ class TransactionsPageState extends State<TransactionsPage> {
       return _error != null ? ErrorRetry(_error!, onRetry: _load) : const Center(child: CircularProgressIndicator());
     }
 
-    // Agrupa por dia; o saldo acumula todos os lançamentos, o filtro só esconde linhas.
+    // Agrupa por dia; o saldo acumula initialBalance das contas + movimentações que
+    // afetam saldo (exceto crédito/cancelados), igual ao cálculo do servidor em Contas.
     final byDay = <String, List<Transaction>>{};
     for (final t in items) {
       if (!t.canceled) byDay.putIfAbsent(t.date, () => []).add(t);
     }
     final days = byDay.keys.toList()..sort();
     final groups = <_Day>[];
-    var running = _opening;
+    final initialTotal = store.accounts.fold(0, (sum, a) => sum + a.initialBalance);
+    var running = initialTotal + _priorDelta;
     for (final d in days) {
       final txs = byDay[d]!;
-      final net = txs.fold(0, (sum, t) => sum + t.signed);
+      final net = txs.fold(0, (sum, t) => sum + t.balanceDelta);
       running += net;
       final visible = txs.where(_visible).toList();
       if (visible.isNotEmpty) groups.add(_Day(d, visible, net, running));

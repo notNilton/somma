@@ -220,8 +220,9 @@ export default function TransactionsPage() {
     setUndoState(null)
   }
 
-  const openingBalance = priorTxs.reduce(
-    (sum, t) => t.status === 'CANCELED' ? sum : sum + (t.type === 'INCOME' ? t.amount : -t.amount),
+  const initialAccountsBalance = accounts.reduce((sum, a) => sum + (a.initialBalance || 0), 0)
+  const openingBalance = initialAccountsBalance + priorTxs.reduce(
+    (sum, t) => (t.status === 'CANCELED' || t.kind === 'CREDIT') ? sum : sum + (t.type === 'INCOME' ? t.amount : -t.amount),
     0
   )
 
