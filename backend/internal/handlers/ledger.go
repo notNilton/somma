@@ -250,6 +250,14 @@ func (h *Handler) UpdateLedger(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to update transaction")
 		return
 	}
+	// Editar e salvar um lançamento pendente (ex.: importado do GearWolf) confirma o lançamento.
+	if updated.Status == "PENDING" {
+		if _, err := dbTx.Exec(ctx, `UPDATE transactions SET status = 'COMPLETED', updated_at = NOW() WHERE id = $1 AND user_id = $2`, updated.ID, claims.UserID); err != nil {
+			writeError(w, http.StatusInternalServerError, "failed to update transaction")
+			return
+		}
+		updated.Status = "COMPLETED"
+	}
 
 	if current.IsRecurring {
 		if err := updateFollowing(ctx, qtx, current, params, day); err != nil {

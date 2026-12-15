@@ -41,7 +41,7 @@ func main() {
 	queries := database.New(db)
 	cardService := services.NewCardService(db, queries)
 	paymentService := services.NewPaymentService(db, queries)
-	h := handlers.New(db, queries, cardService, paymentService, []byte(cfg.JWTSecret))
+	h := handlers.New(db, queries, cardService, paymentService, []byte(cfg.JWTSecret), cfg.InternalSyncSecret)
 
 	mux := http.NewServeMux()
 	routes.Register(mux, h, []byte(cfg.JWTSecret))

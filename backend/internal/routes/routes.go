@@ -20,6 +20,9 @@ func Register(mux *http.ServeMux, h *handlers.Handler, jwtKey []byte) {
 		w.Write([]byte(`{"status":"ok"}`))
 	})
 
+	// Internal service-to-service sync (not proxied by public /api/* ingress)
+	mux.HandleFunc("POST /internal/sync/refueling", h.SyncRefueling)
+
 	// Auth (Público)
 	mux.HandleFunc("POST /auth/register", h.Register)
 	mux.HandleFunc("POST /api/auth/register", h.Register)

@@ -15,9 +15,10 @@ type Config struct {
 	WebappURL           string
 	SMTPHost            string
 	SMTPPort            string
-	SMTPUser            string
-	SMTPPass            string
-	FromEmail           string
+	SMTPUser           string
+	SMTPPass           string
+	FromEmail          string
+	InternalSyncSecret string
 }
 
 func Load() *Config {
@@ -36,9 +37,10 @@ func Load() *Config {
 		WebappURL:   getEnv("WEBAPP_URL", "http://localhost:3400"),
 		SMTPHost:    getEnv("SMTP_HOST", ""),
 		SMTPPort:    getEnv("SMTP_PORT", "587"),
-		SMTPUser:    getEnv("SMTP_USER", ""),
-		SMTPPass:    getEnv("SMTP_PASS", ""),
-		FromEmail:   getEnv("FROM_EMAIL", "noreply@somma.local"),
+		SMTPUser:           getEnv("SMTP_USER", ""),
+		SMTPPass:           getEnv("SMTP_PASS", ""),
+		FromEmail:          getEnv("FROM_EMAIL", "noreply@somma.local"),
+		InternalSyncSecret: getEnv("INTERNAL_SYNC_SECRET", ""),
 	}
 	return cfg
 }

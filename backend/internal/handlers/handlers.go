@@ -17,6 +17,7 @@ type Handler struct {
 	cardService    *services.CardService
 	paymentService *services.PaymentService
 	jwtKey         []byte
+	syncSecret     string
 }
 
 func New(
@@ -25,13 +26,19 @@ func New(
 	cardService *services.CardService,
 	paymentService *services.PaymentService,
 	jwtKey []byte,
+	syncSecret ...string,
 ) *Handler {
+	var secret string
+	if len(syncSecret) > 0 {
+		secret = syncSecret[0]
+	}
 	return &Handler{
 		db:             db,
 		queries:        queries,
 		cardService:    cardService,
 		paymentService: paymentService,
 		jwtKey:         jwtKey,
+		syncSecret:     secret,
 	}
 }
 
